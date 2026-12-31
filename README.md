@@ -3,7 +3,7 @@
 > 一个轻量的 Obsidian WebDAV 同步插件 —— 桌面（Windows / macOS / Linux）与移动端（iOS / iPadOS / Android）通用。
 
 [![author](https://img.shields.io/badge/author-Hadesr-blue)](#许可)
-[![version](https://img.shields.io/badge/version-2.7.2-green)](#)
+[![version](https://img.shields.io/badge/version-2.7.3-green)](#)
 [![platform](https://img.shields.io/badge/platform-desktop%20%7C%20mobile-lightgrey)](#)
 
 基于 Obsidian 官方 `requestUrl`，**不依赖任何第三方库**。直连 NAS，直接同步笔记：不经过中转服务器，数据只在你自己的设备与存储之间流动。
@@ -54,10 +54,11 @@
 
 ## 入口
 
-- **左侧栏云朵**：点一下立即同步。
-- **右下角状态栏云朵**：点一下立即同步。
+- **左侧栏云朵**：点一下立即同步（桌面端 / 平板）。
+- **笔记右上角云朵**：点一下立即同步（手机端，与「编辑 / 阅读」按钮同一排；Obsidian 1.16 起手机版不再显示左侧栏功能带）。
+- **右下角状态栏云朵**：点一下立即同步（桌面端）。
 - **设置页顶部云朵**：点一下立即同步；点标题「WebDAV nas」看关于。
-- 同步进行中左侧栏 / 状态栏 / 设置页云朵都会旋转提示进度。
+- 同步进行中左侧栏 / 右上角 / 状态栏 / 设置页云朵都会旋转提示进度。
 
 ---
 

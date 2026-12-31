@@ -82,6 +82,12 @@
   animation: wdnas-rot 1s linear infinite;
   transform-origin: 50% 50%;
 }
+/* 顶部按钮（移动端，编辑/阅读按钮旁）：同步中旋转 */
+.wdnas-header-action.wdnas-spin .svg-icon {
+  animation: wdnas-rot 1s linear infinite;
+  transform-origin: 50% 50%;
+}
+.wdnas-header-action.wdnas-spin { color: var(--text-accent); }
 
 /* 左侧栏云朵 / 状态栏云朵：悬停只变色，不要灰底圆圈 */
 .side-dock-ribbon-action.wdnas-ribbon,

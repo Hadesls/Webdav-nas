@@ -5,7 +5,7 @@ const { Plugin, PluginSettingTab, Setting, Notice, requestUrl, Modal, setIcon, P
 
 const PREFIX = '[WebDAV nas]';
 const PLUGIN_ID = 'webdav-nas';
-const VERSION = '2.7.2';
+const VERSION = '2.7.3';
 
 /* 路径归一化 + 本插件文件分类 */
 function normRel(p) { return String(p || '').replace(/\\/g, '/').replace(/^\/+/, '').replace(/^\.\//, ''); }
@@ -466,6 +466,26 @@ class WebdavFnos extends Plugin {
     // 应用「隐藏官方同步图标」开关
     this.applyOfficialHide();
 
+    // 移动端：Obsidian 1.16 手机版移除了左侧栏功能带（ribbon），状态栏在移动端也不显示。
+    // 改用官方 ItemView.addAction，把云朵放到笔记右上角（编辑 / 阅读按钮旁），与 Hadesr AI 一致。
+    this._headerActions = [];
+    const attachHeader = (view) => {
+      if (!view || typeof view.addAction !== 'function') return;
+      if (view._wdnasHeaderAction) return;
+      const el = view.addAction('cloud', 'WebDAV nas：立即同步', () => this.runSync({ dryOnly: false }));
+      view._wdnasHeaderAction = el || true;
+      if (el) { el.addClass('wdnas-header-action'); this._headerActions.push({ view: view, el: el }); }
+    };
+    const attachAll = () => {
+      if (!Platform || !Platform.isMobile) return;
+      const leaves = this.app.workspace.getLeavesOfType('markdown') || [];
+      leaves.forEach((lf) => attachHeader(lf.view));
+    };
+    this._attachHeaderAll = attachAll;
+    this.registerEvent(this.app.workspace.on('active-leaf-change', attachAll));
+    this.registerEvent(this.app.workspace.on('layout-change', attachAll));
+    this.app.workspace.onLayoutReady(attachAll);
+
     this.addCommand({ id: 'sync-now', name: '立即同步', callback: () => this.runSync({ dryOnly: false }) });
     this.addCommand({ id: 'preview', name: '预览（不修改文件）', callback: () => this.runSync({ dryOnly: true }) });
     this.addCommand({
@@ -504,11 +524,21 @@ class WebdavFnos extends Plugin {
     if (this._hideObs) { try { this._hideObs.disconnect(); } catch (e) {} this._hideObs = null; }
     const el = document.getElementById('wdnas-hide-official');
     if (el) el.remove();
+    (this._headerActions || []).forEach((it) => {
+      try { if (it.el && it.el.remove) it.el.remove(); } catch (e) {}
+      try { if (it.view) delete it.view._wdnasHeaderAction; } catch (e) {}
+    });
+    this._headerActions = [];
   }
 
   // 状态栏按钮：纯图标。idle = cloud（云朵，与官方环形同步图标区分）；同步中 = loader（旋转），进度放 tooltip（不显示文字）
   setSyncBtn(state) {
     if (this.ribbonIcon) this.ribbonIcon.classList.toggle('wdnas-spin', state !== 'idle');
+    (this._headerActions || []).forEach((it) => {
+      if (!it.el || !it.el.classList) return;
+      it.el.classList.toggle('wdnas-spin', state !== 'idle');
+      it.el.setAttribute('aria-label', state === 'idle' ? 'WebDAV nas：立即同步' : ('WebDAV nas：' + (typeof state === 'string' ? state : '同步中…')));
+    });
     if (!this.syncBtn) return;
     if (state === 'idle') {
       setIcon(this.syncBtn, 'cloud');
